@@ -60,7 +60,7 @@ public class Room {
     @JsonIgnore
     private List<RoomImage> roomImages;
 
-    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<RoomAmenity> roomAmenities;
 

@@ -2,10 +2,12 @@ package com.example.smart_booking_system.dto;
 
 import com.example.smart_booking_system.enums.PropertyStatus;
 import com.example.smart_booking_system.enums.PropertyType;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @Data
@@ -41,4 +43,25 @@ public class PropertyResponseDTO {
     private String coverImage;
     private String ownerName;
     private List<String> images;
+
+    private boolean petsAllowed;
+    private String petPolicyDescription;
+    private boolean smokingAllowed;
+    private String smokingPolicyDescription;
+    private boolean childrenAllowed;
+    private String childrenPolicyDescription;
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime checkInTime;
+    @JsonFormat(pattern = "HH:mm")
+    private LocalTime checkOutTime;
+    private String quietHours;
+    private boolean allowFreeCancellation;     // Cho phép hủy miễn phí?
+    private Integer freeCancellationDays;      // Cho hủy trước bao nhiêu ngày?
+    private String cancellationPolicyDescription;
+    private Integer minimumAge;
+    private boolean requiresPrepayment;
+    private String prepaymentPolicy;
+    private boolean securityDepositRequired;
+    private BigDecimal securityDepositAmount;
+    private String securityDepositDescription;
 }

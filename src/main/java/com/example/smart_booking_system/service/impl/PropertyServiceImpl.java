@@ -6,6 +6,7 @@ import com.example.smart_booking_system.dto.PropertyResponseDTO;
 import com.example.smart_booking_system.dto.RoomResponseDTO;
 import com.example.smart_booking_system.dto.request.admin.PropertyReviewDTO;
 import com.example.smart_booking_system.dto.request.property.PropertyApplicationSubmitDTO;
+import com.example.smart_booking_system.dto.request.property.UpdatePropertyRequest;
 import com.example.smart_booking_system.dto.response.property.PropertyDetailDTO;
 import com.example.smart_booking_system.dto.response.property.PropertyMapDTO;
 import com.example.smart_booking_system.entity.*;
@@ -101,52 +102,58 @@ public class PropertyServiceImpl implements PropertyService {
     // UPDATE PROPERTY
     // ============================================================
     @Override
-    public PropertyDetailDTO updateProperty(int id, Property updatedProperty) {
-
+    public PropertyDetailDTO updateProperty(int id, UpdatePropertyRequest updatedProperty) {
+        log.info("request" + String.valueOf(updatedProperty));
         Property existing = propertyRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Property not found: " + id));
 
         // lưu old value
         String oldValue = existing.toString();
+        List<PropertyAmenity> propertyAmenities = new ArrayList<>();;
+        if (updatedProperty.getAmenities() != null) {
+            for (String pa : updatedProperty.getAmenities()) {
+                Optional<Amenity> amenity = amenityRepository
+                        .findByAmenityNameAndAmenityType(pa, AmenityType.PROPERTY);
 
-        if (updatedProperty.getPropertyName() != null)
-            existing.setPropertyName(updatedProperty.getPropertyName());
-
-        if (updatedProperty.getAddress() != null)
-            existing.setAddress(updatedProperty.getAddress());
-
-        if (updatedProperty.getCity() != null)
-            existing.setDistrict(updatedProperty.getCity());
-
-        if (updatedProperty.getProvince() != null) {
-            existing.setCity(updatedProperty.getProvince());
-            existing.setProvince(updatedProperty.getProvince());
+                if (amenity.isPresent()) {
+                    PropertyAmenity propertyAmenity = new PropertyAmenity();
+                    propertyAmenity.setAmenity(amenity.get());
+                    propertyAmenity.setProperty(existing);
+                    propertyAmenities.add(propertyAmenity);
+                }
+            }
         }
 
-        if (updatedProperty.getCountry() != null)
-            existing.setCountry(updatedProperty.getCountry());
+        existing.setPropertyName(updatedProperty.getPropertyName());
+        existing.setDescription(updatedProperty.getDescription());
+        existing.getPropertyDetail().setArea(updatedProperty.getArea());
 
-        if (updatedProperty.getWard() != null)
-            existing.setWard(updatedProperty.getWard());
+        existing.getPropertyAmenities().clear();
+        existing.getPropertyAmenities().addAll(propertyAmenities);
 
-        if (updatedProperty.getProvinceCode() != null)
-            existing.setProvinceCode(updatedProperty.getProvinceCode());
-
-        if (updatedProperty.getDistrictCode() != null)
-            existing.setDistrictCode(updatedProperty.getDistrictCode());
-
-        if (updatedProperty.getLatitude() != null)
-            existing.setLatitude(updatedProperty.getLatitude());
-
-        if (updatedProperty.getLongitude() != null)
-            existing.setLongitude(updatedProperty.getLongitude());
-
-        if (updatedProperty.getDescription() != null)
-            existing.setDescription(updatedProperty.getDescription());
-
+        existing.getPropertyPolicies().setPetsAllowed(updatedProperty.isPetsAllowed());
+        existing.getPropertyPolicies().setPetPolicyDescription(updatedProperty.getPetPolicyDescription());
+        existing.getPropertyPolicies().setSmokingAllowed(updatedProperty.isSmokingAllowed());
+        existing.getPropertyPolicies().setSmokingPolicyDescription(updatedProperty.getSmokingPolicyDescription());
+        existing.getPropertyPolicies().setChildrenAllowed(updatedProperty.isChildrenAllowed());
+        existing.getPropertyPolicies().setChildrenPolicyDescription(updatedProperty.getChildrenPolicyDescription());
+        existing.getPropertyPolicies().setCheckInTime(updatedProperty.getCheckInTime());
+        existing.getPropertyPolicies().setCheckOutTime(updatedProperty.getCheckOutTime());
+        existing.getPropertyPolicies().setQuietHours(updatedProperty.getQuietHours());
+        existing.getPropertyPolicies().setAllowFreeCancellation(updatedProperty.isAllowFreeCancellation());
+        existing.getPropertyPolicies().setFreeCancellationDays(updatedProperty.getFreeCancellationDays());
+        existing.getPropertyPolicies().setCancellationPolicyDescription(updatedProperty.getCancellationPolicyDescription());
+        existing.getPropertyPolicies().setMinimumAge(updatedProperty.getMinimumAge());
+        existing.getPropertyPolicies().setRequiresPrepayment(updatedProperty.isRequiresPrepayment());
+        existing.getPropertyPolicies().setPrepaymentPolicy(updatedProperty.getPrepaymentPolicy());
+        existing.getPropertyPolicies().setSecurityDepositRequired(updatedProperty.isSecurityDepositRequired());
+        existing.getPropertyPolicies().setSecurityDepositAmount(updatedProperty.getSecurityDepositAmount());
+        existing.getPropertyPolicies().setSecurityDepositDescription(updatedProperty.getSecurityDepositDescription());
+        
         existing.setUpdatedAt(LocalDate.now());
 
         Property saved = propertyRepository.save(existing);
+        log.info("save: " + saved.getPropertyPolicies().isPetsAllowed());
 
         systemLogService.log(
                 saved.getOwner(),
@@ -295,6 +302,22 @@ public class PropertyServiceImpl implements PropertyService {
             room.setCreatedDate(LocalDate.now());
 
             Room savedRoom = roomRepository.save(room);
+
+            if (dto.getAmenitiesRoom() != null) {
+                dto.getAmenitiesRoom().forEach((name, enabled) -> {
+                    if (Boolean.TRUE.equals(enabled)) {
+                        Amenity am = amenityRepository
+                                .findByAmenityNameAndAmenityType(name, AmenityType.PROPERTY)
+                                .orElse(null);
+                        if (am != null) {
+                            RoomAmenity pa = new RoomAmenity();
+                            pa.setRoom(savedRoom);
+                            pa.setAmenity(am);
+                            roomAmenityRepository.save(pa);
+                        }
+                    }
+                });
+            }
 
             // [QUAN TRỌNG] Copy ảnh của Property sang cho Room này luôn
             // (Vì Homestay/Villa thì ảnh nhà chính là ảnh phòng)
@@ -603,8 +626,43 @@ public class PropertyServiceImpl implements PropertyService {
         dto.setPropertyStatus(property.getPropertyStatus());
         dto.setActive(property.isActive());
 
+        if (property.getPropertyDetail() != null) {
+            dto.setArea(property.getPropertyDetail().getArea());
+        }
+
         if (property.getOwner() != null) {
             dto.setOwnerName(property.getOwner().getFullName());
+        }
+
+        if (property.getPropertyPolicies() != null) {
+            var policies = property.getPropertyPolicies();
+
+            dto.setPetsAllowed(policies.isPetsAllowed());
+            dto.setPetPolicyDescription(policies.getPetPolicyDescription());
+
+            dto.setSmokingAllowed(policies.isSmokingAllowed());
+            dto.setSmokingPolicyDescription(policies.getSmokingPolicyDescription());
+
+            dto.setChildrenAllowed(policies.isChildrenAllowed());
+            dto.setChildrenPolicyDescription(policies.getChildrenPolicyDescription());
+
+            dto.setCheckInTime(policies.getCheckInTime());
+            dto.setCheckOutTime(policies.getCheckOutTime());
+
+            dto.setQuietHours(policies.getQuietHours());
+
+            dto.setAllowFreeCancellation(policies.isAllowFreeCancellation());
+            dto.setFreeCancellationDays(policies.getFreeCancellationDays());
+            dto.setCancellationPolicyDescription(policies.getCancellationPolicyDescription());
+
+            dto.setMinimumAge(policies.getMinimumAge());
+
+            dto.setRequiresPrepayment(policies.isRequiresPrepayment());
+            dto.setPrepaymentPolicy(policies.getPrepaymentPolicy());
+
+            dto.setSecurityDepositRequired(policies.isSecurityDepositRequired());
+            dto.setSecurityDepositAmount(policies.getSecurityDepositAmount());
+            dto.setSecurityDepositDescription(policies.getSecurityDepositDescription());
         }
 
         // Signed cover
@@ -914,13 +972,22 @@ public class PropertyServiceImpl implements PropertyService {
 
                             return true;
                         })
+                        .peek(room -> {
+                            if (room.getImages() != null) {
+                                room.setImages(
+                                        room.getImages().stream()
+                                                .map(fileStorageService::generateSignedUrl)
+                                                .collect(Collectors.toList())
+                                );
+                            }
+                        })
                         .collect(Collectors.toList());
 
                 dto.setRooms(filteredRooms);
 
                 // Update lại min/max price hiển thị ngoài thẻ
                 if (!filteredRooms.isEmpty()) {
-                    dto.setMinPrice(filteredRooms.stream()
+                        dto.setMinPrice(filteredRooms.stream()
                             .map(RoomResponseDTO::getPricePerNight)
                             .min(BigDecimal::compareTo)
                             .orElse(BigDecimal.ZERO));

@@ -6,6 +6,7 @@ import com.example.smart_booking_system.dto.response.user.UserDetailResponseDTO;
 import com.example.smart_booking_system.security.CustomUserDetails;
 import com.example.smart_booking_system.service.UserDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -61,7 +62,7 @@ public class UserDetailController {
         UserDetailService.ProfileStatusResponse response = userDetailService.checkProfileCompleteness(currentUser.getEmail());
         return ResponseEntity.ok(response); // Trả về DTO { isProfileComplete: ... }
     }
-    @PostMapping("/upload-avatar")
+    @PostMapping(value ="/upload-avatar",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<?>> uploadPhoto(
             @AuthenticationPrincipal CustomUserDetails currentUser,
             // ✅ SỬA 3: Đổi tên tham số từ "image" thành "file" (vì frontend gửi formData.append("file", ...))

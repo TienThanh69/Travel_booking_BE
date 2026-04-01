@@ -57,9 +57,7 @@ public class BookingService {
 
         Room room;
         if (requiresWholeRoom) {
-            if (req.getRoomId() != null) {
-                throw new RuntimeException("Do not send roomId for Villa/Homestay. Booking is always the WHOLE room.");
-            }
+
             room = roomRepo.findByPropertyIdAndCategory(req.getPropertyId(), RoomCategory.WHOLE)
                     .orElseThrow(() -> new RuntimeException("Whole room not found for property " + req.getPropertyId()));
         } else {
@@ -547,7 +545,7 @@ public class BookingService {
     }
 
     public List<BookingResponseDTO> getBookingsByPropertyId(int propertyId) {
-        return bookingRepo.findByPropertyPropertyId(propertyId).stream().map(this::convertToDTO).collect(Collectors.toList());
+        return bookingRepo.findByPropertyPropertyIdOrderByUpdatedAtDesc(propertyId).stream().map(this::convertToDTO).collect(Collectors.toList());
     }
 
     public List<BookingResponseDTO> getAllBookings() {

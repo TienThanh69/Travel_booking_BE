@@ -49,6 +49,7 @@ public class PropertyApplicationSubmitDTO {
     private BigDecimal area;
 
     private Map<String, Boolean> amenities;
+    private Map<String, Boolean> amenitiesRoom;
 
     @NotNull(message = "Bạn phải đồng ý với điều khoản")
     private Boolean terms;

@@ -1,8 +1,11 @@
 package com.example.smart_booking_system.controller;
 
+import com.example.smart_booking_system.dto.request.property.UpdatePropertyRequest;
 import com.example.smart_booking_system.dto.response.property.PropertyMapDTO;
 import com.example.smart_booking_system.exception.ForbiddenException;
 import com.example.smart_booking_system.service.PropertyService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -109,7 +112,7 @@ public class PropertyController {
     @PreAuthorize("hasRole('OWNER') or hasRole('ADMIN')")
     public ResponseEntity<?> updateProperty(
             @PathVariable int id,
-            @RequestBody Property updatedProperty
+            @RequestBody @Valid UpdatePropertyRequest updatedProperty
     ) {
         try {
             PropertyDetailDTO property = propertyService.updateProperty(id, updatedProperty);

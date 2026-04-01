@@ -35,7 +35,7 @@ public interface BookingRepository extends JpaRepository<Booking, Integer> {
     // --- NEW: convenient finder methods ---
     List<Booking> findByUserUserId(String userId);
 
-    List<Booking> findByPropertyPropertyId(int propertyId);
+    List<Booking> findByPropertyPropertyIdOrderByUpdatedAtDesc(int propertyId);
 
     List<Booking> findByStatus(BookingStatus status);
     List<Booking> findByStatusAndCreatedAtBefore(BookingStatus status, LocalDateTime dateTime);

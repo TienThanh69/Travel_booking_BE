@@ -64,8 +64,8 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        // Lưu ý: Nếu bạn chạy frontend ở port khác 5173, hãy thêm vào đây
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        // Lưu ý: Nếu bạn chạy frontend ở port khác 4200, hãy thêm vào đây
+        config.setAllowedOrigins(List.of("http://localhost:4200", "http://localhost:5173"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));
@@ -86,7 +86,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/oauth2/**", "/login/**").permitAll()
-
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/uploads/**", "/images/**", "/properties/**", "/api/v1/files/**", "/ratingImage/**").permitAll()
                         .requestMatchers("/api/v1/properties/search").permitAll()
                         .requestMatchers("/api/v1/properties/featured").permitAll()

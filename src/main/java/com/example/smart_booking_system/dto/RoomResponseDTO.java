@@ -1,8 +1,11 @@
 package com.example.smart_booking_system.dto;
 
 import com.example.smart_booking_system.entity.Room;
+import com.example.smart_booking_system.entity.RoomAmenity;
+import com.example.smart_booking_system.entity.RoomImage;
 import com.example.smart_booking_system.enums.RoomCategory;
 import com.example.smart_booking_system.enums.RoomStatus;
+import com.example.smart_booking_system.service.FileStorageService;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
@@ -49,7 +52,13 @@ public class RoomResponseDTO {
         this.roomStatus = room.getRoomStatus();     // Có thể null
         this.active = room.isActive();
 
-        this.images = new ArrayList<>();
+        this.images = new ArrayList<String>();
+        for (RoomImage image : room.getRoomImages()) {
+            this.images.add(image.getImageUrl());
+        }
         this.amenities = new ArrayList<>();
+        for (RoomAmenity roomAmenity : room.getRoomAmenities()) {
+            this.amenities.add(roomAmenity.getAmenity().getAmenityName());
+        }
     }
 }

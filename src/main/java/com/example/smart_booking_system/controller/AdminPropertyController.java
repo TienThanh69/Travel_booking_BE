@@ -32,6 +32,21 @@ public class AdminPropertyController {
     private final PropertyService propertyService;
     private final RoomService roomService; // Inject service quản lý phòng
 
+    @GetMapping("/list") // Đổi tên path để rõ ràng hơn, hoặc dùng lại /active nhưng thêm param
+    public ResponseEntity<ApiResponse> getPropertiesList(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "APPROVE") String status // Thêm tham số này
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        PropertyStatus propertyStatus = PropertyStatus.valueOf(status);
+
+        // Đảm bảo Repository có hàm findByPropertyStatus trả về Page
+        Page<PropertyResponseDTO> properties = propertyService.getPropertiesByStatusPaginated(propertyStatus, pageable);
+
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", properties));
+    }
+
     // ============================================================
     // 1. CÁC API CŨ (GIỮ NGUYÊN)
     // ============================================================
@@ -131,18 +146,4 @@ public class AdminPropertyController {
         return ResponseEntity.ok(ApiResponse.success("Đã mở lại hoạt động phòng", null));
     }
 
-    @GetMapping("/list") // Đổi tên path để rõ ràng hơn, hoặc dùng lại /active nhưng thêm param
-    public ResponseEntity<ApiResponse> getPropertiesList(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "APPROVE") String status // Thêm tham số này
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        PropertyStatus propertyStatus = PropertyStatus.valueOf(status);
-
-        // Đảm bảo Repository có hàm findByPropertyStatus trả về Page
-        Page<PropertyResponseDTO> properties = propertyService.getPropertiesByStatusPaginated(propertyStatus, pageable);
-
-        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", properties));
-    }
 }

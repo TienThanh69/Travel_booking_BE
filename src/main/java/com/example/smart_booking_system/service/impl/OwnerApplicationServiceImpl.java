@@ -14,6 +14,7 @@ import com.example.smart_booking_system.repository.UserRepository;
 import com.example.smart_booking_system.service.OwnerApplicationService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.smart_booking_system.service.NotificationService;
@@ -30,6 +31,7 @@ import com.example.smart_booking_system.entity.Role;
 @Service
 @RequiredArgsConstructor
 @Transactional
+@Slf4j
 public class OwnerApplicationServiceImpl implements OwnerApplicationService {
 
     private final OwnerApplicationRepository applicationRepository;
@@ -79,7 +81,14 @@ public class OwnerApplicationServiceImpl implements OwnerApplicationService {
         application.setCardBackImage(backUrl);
         application.setBusinessLicenseImage(licenseUrl);
 
-        OwnerApplication savedApp = applicationRepository.save(application);
+        OwnerApplication savedApp = null;
+
+        try {
+            savedApp = applicationRepository.save(application);
+            log.info("thông tin đơn: ''" + savedApp);
+        }catch (Exception e){
+            log.error("ko lưu đc: ''" + e);
+        }
 
         try {
             notificationService.sendToAllAdmins(
@@ -201,7 +210,6 @@ public class OwnerApplicationServiceImpl implements OwnerApplicationService {
     // 🔥 FIX QUAN TRỌNG: Trả về Signed URL cho 3 ảnh
     // ============================================================
     private OwnerApplicationDTO convertToDTO(OwnerApplication app) {
-
         OwnerApplicationDTO dto = new OwnerApplicationDTO();
         dto.setId(app.getId());
         dto.setStatus(app.getStatus());
@@ -211,9 +219,7 @@ public class OwnerApplicationServiceImpl implements OwnerApplicationService {
         // ============================
         // 🔥 Ảnh trả về signed URL để FE load được
         // ============================
-        dto.setCardFrontImage(
-                fileStorageService.generateSignedUrl(app.getCardFrontImage())
-        );
+        dto.setCardFrontImage(fileStorageService.generateSignedUrl(app.getCardFrontImage()));
 
         dto.setCardBackImage(
                 fileStorageService.generateSignedUrl(app.getCardBackImage())

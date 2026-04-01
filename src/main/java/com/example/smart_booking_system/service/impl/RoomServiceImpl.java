@@ -19,6 +19,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -83,8 +84,8 @@ public class RoomServiceImpl implements RoomService {
         // ✅ BỔ SUNG: Set các trường mới (Area, RoomAmount, CreatedDate)
         // Nếu DTO RoomRequestDTO chưa có các trường này, bạn cần thêm vào DTO hoặc set default
         // Ví dụ tạm thời set default hoặc lấy từ DTO nếu có
-        // room.setArea(dto.getArea());
-        // room.setRoomAmount(dto.getRoomAmount());
+        room.setArea(dto.getArea());
+//        room.setRoomAmount(dto.getRoomAmount());
         room.setCreatedDate(LocalDate.now());
 
         room.setCapacity(dto.getCapacity());
@@ -136,6 +137,21 @@ public class RoomServiceImpl implements RoomService {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
 
+        List<RoomAmenity> roomAmenities = new ArrayList<>();;
+        if (dto.getAmenities() != null) {
+            for (String pa : dto.getAmenities()) {
+                Optional<Amenity> amenity = amenityRepository
+                        .findByAmenityNameAndAmenityType(pa, AmenityType.ROOM);
+
+                if (amenity.isPresent()) {
+                    RoomAmenity roomAmenity = new RoomAmenity();
+                    roomAmenity.setAmenity(amenity.get());
+                    roomAmenity.setRoom(room);
+                    roomAmenities.add(roomAmenity);
+                }
+            }
+        }
+
         String oldValue = SystemLogJsonUtil.roomSnapshot(room);
 
         room.setRoomName(dto.getRoomName());
@@ -151,8 +167,11 @@ public class RoomServiceImpl implements RoomService {
             room.setWeekendPrice(dto.getPricePerNight());
         }
 
+        room.getRoomAmenities().clear();
+        room.getRoomAmenities().addAll(roomAmenities);
+
         // ✅ Cập nhật thêm các trường mới nếu DTO có gửi lên
-        // room.setArea(dto.getArea());
+         room.setArea(dto.getArea());
         // room.setRoomAmount(dto.getRoomAmount());
 
         room.setCapacity(dto.getCapacity());

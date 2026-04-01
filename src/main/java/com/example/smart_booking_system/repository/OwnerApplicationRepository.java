@@ -11,6 +11,8 @@ import java.util.List;
 @Repository
 public interface OwnerApplicationRepository extends JpaRepository<OwnerApplication, Long> {
 
-    @Query("SELECT oa FROM OwnerApplication oa JOIN FETCH oa.userId WHERE oa.status = :status")
+    @Query("SELECT oa FROM OwnerApplication oa " +
+            "JOIN FETCH oa.userId " +
+            "WHERE (:status IS NULL OR :status = '' OR oa.status = :status)")
     List<OwnerApplication> findByStatusWithApplicant(ApplicationStatus status);
 }

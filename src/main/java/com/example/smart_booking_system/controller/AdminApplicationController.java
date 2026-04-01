@@ -43,21 +43,27 @@ public class AdminApplicationController {
     // ========================================================================
     @GetMapping
     public ResponseEntity<?> getOwnerApplications(@RequestParam(required = false) String status) {
-        try {
-            String statusStr = (status != null && !status.isEmpty()) ? status : "PENDING";
-            ApplicationStatus appStatus = ApplicationStatus.valueOf(statusStr.toUpperCase());
-            List<OwnerApplicationDTO> applications = ownerApplicationService.getApplicationsByStatus(appStatus);
+        ApplicationStatus appStatus = null;
 
-            return ResponseEntity.ok(ApiResponse.success(
-                    "Lấy danh sách đơn " + appStatus + " thành công",
-                    applications
-            ));
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Trạng thái không hợp lệ: " + status));
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body(ApiResponse.error("Lỗi server: " + e.getMessage()));
+        // 1. Kiểm tra null và trống trước khi convert
+        if (status != null && !status.trim().isEmpty()) {
+            try {
+                // 2. Chuyển thành chữ hoa để tránh lỗi phân biệt hoa thường
+                appStatus = ApplicationStatus.valueOf(status.toUpperCase().trim());
+            } catch (IllegalArgumentException e) {
+                // Nếu sai status thì mặc định lấy hết (appStatus = null)
+            }
         }
+
+        List<OwnerApplicationDTO> applications = ownerApplicationService.getApplicationsByStatus(appStatus);
+
+        // 3. Xử lý message thông minh
+        String messageLabel = (appStatus == null) ? "TẤT CẢ" : appStatus.toString();
+
+        return ResponseEntity.ok(ApiResponse.success(
+                "Lấy danh sách đơn " + messageLabel + " thành công",
+                applications
+        ));
     }
 
     // ========================================================================

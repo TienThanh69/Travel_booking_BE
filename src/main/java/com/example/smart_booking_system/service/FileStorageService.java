@@ -3,6 +3,7 @@ package com.example.smart_booking_system.service;
 import com.example.smart_booking_system.exception.BadRequestException;
 import com.example.smart_booking_system.exception.InternalServerException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@Slf4j
 public class FileStorageService {
 
     private final S3Client r2Client;
@@ -124,6 +126,10 @@ public class FileStorageService {
     // ===========================================
     public String generateSignedUrl(String key) {
         try {
+            if(key == null || key.isBlank()){
+                return null;
+            }
+
             GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                     .bucket(bucket)
                     .key(key)
@@ -137,7 +143,8 @@ public class FileStorageService {
             return presigner.presignGetObject(presignRequest).url().toString();
 
         } catch (Exception e) {
-            throw new RuntimeException("Could not generate signed URL");
+            log.error("Key: ''" + key);
+            throw new RuntimeException("Could not generate signed URL", e);
         }
     }
 }

@@ -80,7 +80,7 @@ public class Property {
 
     // RELATIONS
 
-    @OneToMany(mappedBy = "property", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "property", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PropertyAmenity> propertyAmenities;
 
 
@@ -90,4 +90,7 @@ public class Property {
 
     @OneToOne(mappedBy = "property", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private PropertyDetail propertyDetail;
+
+    @OneToOne(mappedBy = "propertyId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private PropertyPolicies PropertyPolicies;
 }
